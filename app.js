@@ -42,7 +42,7 @@ function toggle(id, fn){
 function menu(state){
   $("nav").classList.toggle("open", state);
   $("menu").setAttribute("aria-expanded", state);
-  $("menu").setAttribute("aria-label",state?"关闭导航":"展开导航");
+  $("menu").setAttribute("aria-label",state?t("Close navigation", "关闭导航"):t("Open navigation", "展开导航"));
 }
 on("menu","click",()=>menu(!$("nav").classList.contains("open")));
 on("nav","click",()=>menu(false));
@@ -55,6 +55,16 @@ function highlight(){
 window.addEventListener("scroll", highlight, {passive:true});
 highlight();
 const scenes = STUDY.scenes;
+const englishScenes = {
+  "02100": ["City junction", "Headlights illuminate the main road. Fewer than 45% of pixels are dark, so both NMS methods give the same result even at night."],
+  "08901": ["Street parking", "Streetlights illuminate only part of each car. Drag the divider to the left to see how infrared reveals vehicles in the shadows."],
+  "06307": ["Night parking", "Blue lights make cars hard to distinguish from shadows. The detector still misses some vehicles after combining both views."],
+  "08228": ["Bus depot", "The RGB image is very dark. Lowering RGB scores lets more accurately placed infrared and fusion boxes survive suppression."],
+  "07224": ["Truck queue", "Bright spots and deep shadows share this scene. A single illumination weight for the whole image cannot capture both conditions."],
+  "02627": ["Tree cover", "Shadows along the road can trigger false detections. Compare standard NMS and IA-NMS in the inspector and watch the red boxes."],
+  "07098": ["Crowded lot", "Each branch keeps at most 100 candidates for 142 vehicles. Lowering RGB scores reduces false positives but misses more vehicles."]
+};
+const sceneTitle = s => t(englishScenes[s.id][0], s.title);
 let scene=0, thermalColor=true, showBoxes=true, base="ir";
 const imageCache = [];
 function paintThermal(){
@@ -84,9 +94,9 @@ function showStage(){
   $("visible").src = s.rgb;
   paintThermal();
   $("overlay").innerHTML = s.results.ia.filter(b=>b[0]>=.35).map(b=>polygon(b.slice(3),"#54ffdb")).join("");
-  text("sceneName",s.title);
+  text("sceneName",sceneTitle(s));
   text("sampleId","TEST "+s.id);
-  text("sceneNote",s.note);
+  text("sceneNote",t(englishScenes[s.id][1], s.note));
   all(".thumbs button").forEach((b,i) => b.setAttribute("aria-pressed",String(i===scene)));
 }
 function showFrame(){
@@ -98,7 +108,7 @@ function showFrame(){
   $("results").innerHTML=($("gt").checked ? s.gt.map(g=>polygon(g.flat(),"#ffde66","truth")).join(""):"")
      +preds.map(b=>polygon(b.slice(3),b[2]?"#48ffc6":"#ff6459")).join("");
   const tp=preds.reduce((n,b)=>n+b[2],0);
-  $("counts").innerHTML = [tp,preds.length-tp,s.gt.length-tp].map((x,i)=>`<div><b>${x}</b>${["正确","误检","漏检"][i]}</div>`).join("");
+  $("counts").innerHTML = [tp,preds.length-tp,s.gt.length-tp].map((x,i)=>`<div><b>${x}</b>${[t("Correct", "正确"),t("False positives", "误检"),t("Missed", "漏检")][i]}</div>`).join("");
 }
 function selectScene(i){
   scene = (i+scenes.length)%scenes.length;
@@ -107,12 +117,20 @@ function selectScene(i){
 }
 scenes.forEach((s,i)=>{
   const b=document.createElement("button");
-  b.title=s.title; b.setAttribute("aria-label",s.title);
   b.innerHTML=`<img alt="" src="${s.rgb}">`;
   b.onclick=()=>selectScene(i);
   $("thumbs").append(b);
-  $("scene").add(new Option(s.id+"　"+s.title,String(i)));
+  $("scene").add(new Option("",String(i)));
 });
+function labelScenes(){
+  all(".thumbs button").forEach((b,i)=>{
+    const s = scenes[i], title = sceneTitle(s);
+    b.title = title;
+    b.setAttribute("aria-label",title);
+    $("scene").options[i].textContent = s.id + "　" + title;
+  });
+}
+labelScenes();
 on("prev","click",()=>selectScene(scene-1));
 on("next","click",()=>selectScene(scene+1));
 on("split","input",e=>{
@@ -125,7 +143,7 @@ function expand(on){
   $("stage").classList.toggle("full",on);
   document.body.classList.toggle("locked",on);
   $("expand").innerHTML=icon(on?"close":"expand");
-  $("expand").title=on?"退出完整图像":"查看完整图像";
+  $("expand").title=on?t("Exit full image", "退出完整图像"):t("Show full image", "查看完整图像");
   $("expand").setAttribute("aria-label",$("expand").title);
   if(on) $("expand").focus({preventScroll:true});
 }
@@ -163,26 +181,26 @@ function graph(phase){
   const s=scenes[1];
   const im=(y,src)=>`<image href="${src}" x="7" y="${y-35}" width="88" height="70"/>`;
   const weightPath="M305 165H319V111H597V95"+(train?" M508 111V220H597V235 M508 183H530":"");
-  const description=train?"三分支训练时用标注和光照加权回归":"推理时 RGB 分数校正后合并三路候选框";
+  const description=train?t("Training uses annotations and illumination to weight box regression in three branches", "三分支训练时用标注和光照加权回归"):t("Inference adjusts RGB scores and merges predictions from three branches", "推理时 RGB 分数校正后合并三路候选框");
   $("diagram").innerHTML=`<svg class="wide" viewBox="0 0 980 330" role="img" aria-label="${description}" text-anchor="middle" font-size="15">
     ${im(65,s.rgb)}${im(265,s.ir)}
     ${path("M95 65H146 M303 65H530 M345 65V152Q345 165 358 165H373",blue)}
     ${path("M95 265H146 M303 265H530 M345 265V178Q345 165 358 165H373",orange)}
     ${path("M486 165H530",purple)}
     ${path("M664 65H746V265H664 M664 165H789",dk)}
-    ${node(146,65,157,"RGB 主干","ResNet + FPN",blue)}
-    ${node(146,265,157,"红外主干","ResNet + FPN",orange)}
-    ${node(373,165,113,"特征融合","拼接 + 1×1",purple)}
-    ${node(530,65,134,"RGB 检测头",train?"回归权重 ωR":"分数 × ωiv",blue)}
-    ${node(530,165,134,"融合检测头",train?"回归权重 ωF":"分数保持",purple)}
-    ${node(530,265,134,"红外检测头",train?"回归权重 ωI":"分数保持",orange)}
-    ${node(789,165,180,train?"三路损失相加":"IA-NMS",train?"分类 + 加权回归":"合并、排序、抑制",dk)}
-    ${train?node(125,165,180,"UAM","标注匹配 + RGB 光照",dk):node(125,165,180,"光照估计","只读取 RGB 像素",blue)}
+    ${node(146,65,157,t("RGB backbone", "RGB 主干"),"ResNet + FPN",blue)}
+    ${node(146,265,157,t("IR backbone", "红外主干"),"ResNet + FPN",orange)}
+    ${node(373,165,113,t("Fusion", "特征融合"),t("Concat + 1×1", "拼接 + 1×1"),purple)}
+    ${node(530,65,134,t("RGB head", "RGB 检测头"),train?t("Box weight ωR", "回归权重 ωR"):t("Score × ωiv", "分数 × ωiv"),blue)}
+    ${node(530,165,134,t("Fusion head", "融合检测头"),train?t("Box weight ωF", "回归权重 ωF"):t("Raw score", "分数保持"),purple)}
+    ${node(530,265,134,t("IR head", "红外检测头"),train?t("Box weight ωI", "回归权重 ωI"):t("Raw score", "分数保持"),orange)}
+    ${node(789,165,180,train?t("Sum three losses", "三路损失相加"):"IA-NMS",train?t("Class + weighted box loss", "分类 + 加权回归"):t("Merge, rank, suppress", "合并、排序、抑制"),dk)}
+    ${train?node(125,165,180,"UAM",t("Box matching + lighting", "标注匹配 + RGB 光照"),dk):node(125,165,180,t("Lighting estimate", "光照估计"),t("RGB pixels only", "只读取 RGB 像素"),blue)}
     ${path(train?"M50 100V165H125 M50 230V165":"M50 100V165H125",dk)}
     <path d="${weightPath}" stroke="white" stroke-width="5" fill="none"/>
     ${path(weightPath,dk)}
-    <text x="424" y="102" fill="${dk}" font-size="12">${train?"分配回归权重":"调整 RGB 分数"}</text>
-    <text x="880" y="226" fill="#61728b" font-size="14">${train?"反向传播更新参数":"输出车辆旋转框"}</text>
+    <text x="424" y="102" fill="${dk}" font-size="12">${train?t("Set box weights", "分配回归权重"):t("Adjust RGB scores", "调整 RGB 分数")}</text>
+    <text x="880" y="226" fill="#61728b" font-size="14">${train?t("Backpropagation", "反向传播更新参数"):t("Oriented vehicle boxes", "输出车辆旋转框")}</text>
     <path d="m777 160 8 5-8 5" fill="none" stroke="${dk}" stroke-width="2"/>
   </svg>
   <svg class="narrow" viewBox="0 0 334 432" role="img" text-anchor="middle" font-size="13" aria-label="${description}">
@@ -190,87 +208,122 @@ function graph(phase){
     <image href="${s.ir}" x="213" y="0" width="86" height="69"/>
     ${path("M78 69V86 M78 146V175H53V203 M78 175H167V203",blue)}
     ${path("M256 69V86 M256 146V175H281V203 M256 175H167V203",orange)}
-    ${node(10,116,136,"RGB 主干","ResNet + FPN",blue)}
-    ${node(188,116,136,"红外主干","ResNet + FPN",orange)}
-    ${node(1,233,104,"RGB 检测头",train?"权重 ωR":"分数 × ωiv",blue)}
-    ${node(115,233,104,"融合检测头","拼接 + 1×1",purple)}
-    ${node(229,233,104,"红外检测头",train?"权重 ωI":"分数保持",orange)}
+    ${node(10,116,136,t("RGB backbone", "RGB 主干"),"ResNet + FPN",blue)}
+    ${node(188,116,136,t("IR backbone", "红外主干"),"ResNet + FPN",orange)}
+    ${node(1,233,104,t("RGB head", "RGB 检测头"),train?t("Weight ωR", "权重 ωR"):t("Score × ωiv", "分数 × ωiv"),blue)}
+    ${node(115,233,104,t("Fusion head", "融合检测头"),t("Concat + 1×1", "拼接 + 1×1"),purple)}
+    ${node(229,233,104,t("IR head", "红外检测头"),train?t("Weight ωI", "权重 ωI"):t("Raw score", "分数保持"),orange)}
     ${path("M53 263V282H281V263 M167 263V301 M167 361V397",dk)}
-    ${node(47,331,240,train?"UAM 分配定位回归权重":"光照估计调整 RGB 分数",train?"标注匹配 + RGB 光照":"只读取 RGB 像素",dk)}
-    <text x="167" y="418" font-size="15" fill="${dk}" font-weight="600">${train?"相加三路损失，反向传播":"IA-NMS 合并候选框，输出旋转框"}</text>
+    ${node(47,331,240,train?t("UAM sets box weights", "UAM 分配定位回归权重"):t("Lighting adjusts RGB scores", "光照估计调整 RGB 分数"),train?t("Box matching + lighting", "标注匹配 + RGB 光照"):t("RGB pixels only", "只读取 RGB 像素"),dk)}
+    <text x="167" y="418" font-size="15" fill="${dk}" font-weight="600">${train?t("Sum losses and backpropagate", "相加三路损失，反向传播"):t("IA-NMS outputs oriented boxes", "IA-NMS 合并候选框，输出旋转框")}</text>
   </svg>`;
-  text("flowText",train?"训练时，UAM 读取两路真实标注和 RGB 光照，给每个目标的框回归损失分配权重。融合分支使用红外分支的权重。":"推理时不再读取真实标注。用光照权重乘 RGB 预测分数，再合并三路候选框，按分数从高到低去除重复框。");
+  text("flowText",train?t("During training, UAM uses both sets of annotations and the lighting in the RGB image to weight each object’s box regression loss. The fusion branch uses the infrared branch’s weights.", "训练时，UAM 读取两路真实标注和 RGB 光照，给每个目标的框回归损失分配权重。融合分支使用红外分支的权重。"):t("At inference, the detector uses no ground truth. It multiplies RGB scores by the illumination weight, combines predictions from all three branches and suppresses duplicate boxes in descending score order.", "推理时不再读取真实标注。用光照权重乘 RGB 预测分数，再合并三路候选框，按分数从高到低去除重复框。"));
 }
 segment("phase",graph);
 function lab(){
   const D=+$("dark").value/100, d=+$("shift").value/100, missing=$("missing").checked;
   const iou=(1-d)/(1+d), iv=D>.45?1-D:1, wr=missing ? .1 : iv*(iou<.8?iou:1);
   $("shift").disabled=missing;
-  text("dv",Math.round(D*100)+"%");text("sv",missing?"无原框":Math.round(d*100)+"%");
+  text("dv",Math.round(D*100)+"%");text("sv",missing?t("No box", "无原框"):Math.round(d*100)+"%");
   $("moving").setAttribute("x",170*d);
   $("inter").setAttribute("x",170*d);
   $("inter").setAttribute("width",170*(1-d));
   ["moving","inter"].forEach(id=>$(id).style.opacity=missing?0:id==="inter"?.38:1);
-  text("iou",missing?"未匹配":iou.toFixed(3));text("iv",iv.toFixed(3));text("wr",wr.toFixed(3));
-  text("reason",missing?"补入框固定取 0.1，不再乘光照权重。":(iou<.8?"交并比低于 0.8，位置与光照共同降权。":"两框达到对齐阈值，只使用光照权重。")+" 同样的定位误差，RGB 分支计入 "+(wr*100).toFixed(1)+"% 的回归损失。");
-  const scores=[.94*iv,.76,.82], labels=["RGB","红外","融合"], winner=scores.indexOf(Math.max(...scores));
+  text("iou",missing?t("No match", "未匹配"):iou.toFixed(3));text("iv",iv.toFixed(3));text("wr",wr.toFixed(3));
+  text("reason",t(missing ? "A replacement box gets a fixed weight of 0.1 regardless of lighting." :
+    (iou < .8 ? "IoU is below 0.8, so both offset and lighting affect the weight." : "The boxes are aligned, so only lighting affects the weight.") +
+    ` The RGB branch counts ${(wr*100).toFixed(1)}% of the original regression loss.`,
+    missing?"补入框固定取 0.1，不再乘光照权重。":(iou<.8?"交并比低于 0.8，位置与光照共同降权。":"两框达到对齐阈值，只使用光照权重。")+" 同样的定位误差，RGB 分支计入 "+(wr*100).toFixed(1)+"% 的回归损失。"));
+  const scores=[.94*iv,.76,.82], labels=["RGB",t("IR", "红外"),t("Fusion", "融合")], winner=scores.indexOf(Math.max(...scores));
   $("scores").innerHTML=scores.map((x,i)=>`<div class="score ${i===winner?"win":""}"><span>${labels[i]}</span><div><b style="width:${x*100}%"></b></div><strong>${x.toFixed(3)}</strong></div>`).join("");
-  text("decision",`RGB 原始分数为 0.94。校正后，${labels[winner]}框得分最高，另外两个重叠框被抑制。`);
+  text("decision",t(`The raw RGB score is 0.94. After adjustment, the ${labels[winner]} box wins and suppresses the other two overlapping boxes.`,
+    `RGB 原始分数为 0.94。校正后，${labels[winner]}框得分最高，另外两个重叠框被抑制。`));
 }
 ["dark","shift","missing"].forEach(id=>on(id,"input",lab));
 on("reset","click",()=>{$("dark").value=70;$("shift").value=25;$("missing").checked=false;lab();});
 lab();
 
 // Values transcribed from Table III of the journal article. First column is mAP.
-const paper = [
-  ["RGB 基线",47.91,68.13,29.08,44.17,70.55,27.64],
-  ["红外基线",59.15,88.85,41.49,51.53,79.48,34.39],
+const paperData = () => [
+  [t("RGB baseline", "RGB 基线"),47.91,68.13,29.08,44.17,70.55,27.64],
+  [t("IR baseline", "红外基线"),59.15,88.85,41.49,51.53,79.48,34.39],
   ["CMDet · CAT",62.53,89.56,47.99,58.63,80.75,35.73],
-  ["加入 UAM",63.25,89.76,47.15,58.87,80.65,39.79],
-  ["完整 UA-CMDet",64.01,87.51,46.80,60.70,87.08,37.95]
+  [t("With UAM", "加入 UAM"),63.25,89.76,47.15,58.87,80.65,39.79],
+  [t("Full UA-CMDet", "完整 UA-CMDet"),64.01,87.51,46.80,60.70,87.08,37.95]
 ];
 function bars(id,rows){
   $(id).innerHTML=rows.map(([label,val])=>`<div class="bar"><span>${label}</span><div><b style="width:${val}%"></b></div><strong>${pct(val)}</strong></div>`).join("");
 }
+const change = v => Math.abs(v) < .005 ? "was unchanged" :
+  (v > 0 ? "rose by " : "fell by ") + Math.abs(v).toFixed(2) + " percentage points";
 const diff = v=>Math.abs(v)<.005?"保持不变":(v>0?"提高 ":"降低 ")+Math.abs(v).toFixed(2)+" 个百分点";
 function paperBars(){
+  const paper = paperData();
   const k=+$("category").value+1;
   bars("paperBars",paper.map(row=>[row[0],row[k]]));
-  text("paperNote",`加入 UAM 后，${k===1?"mAP":"该类 AP"}${diff(paper[3][k]-paper[2][k])}。从只用融合头切换到三分支 IA-NMS 后，${k===1?"mAP":"该类 AP"}${diff(paper[4][k]-paper[3][k])}。`);
+  text("paperNote",t(`With UAM, ${k===1?"mAP":"AP for this class"} ${change(paper[3][k]-paper[2][k])}. When the detector switched from the fusion head alone to three-branch IA-NMS, it ${change(paper[4][k]-paper[3][k])}.`,
+    `加入 UAM 后，${k===1?"mAP":"该类 AP"}${diff(paper[3][k]-paper[2][k])}。从只用融合头切换到三分支 IA-NMS 后，${k===1?"mAP":"该类 AP"}${diff(paper[4][k]-paper[3][k])}。`));
 }
 on("category","change",paperBars);paperBars();
 let group;
 const keys=["rgb","ir","fusion","nms","ia"];
-const methods=["RGB 分支","红外分支","融合分支","普通 NMS","IA-NMS"];
+const methodNames=()=>[t("RGB branch", "RGB 分支"),t("IR branch", "红外分支"),t("Fusion branch", "融合分支"),t("Standard NMS", "普通 NMS"),"IA-NMS"];
 function localBars(){
+  const methods = methodNames();
   const data=STUDY[$("training").value][group];
   const k=$("metric").value;
   const metric=$("metric").selectedOptions[0].textContent;
   bars("localBars",keys.map((key,i)=>[methods[i],data[key][k]]));
-  text("size",num(data.pairs)+" 对图像　"+num(data.gt)+" 个红外标注框");
-  text("localNote",group==="bright"?"本组图像的光照权重均为 1，两种 NMS 的排序与结果相同。":`相比普通 NMS，IA-NMS 的${metric==="AP50"?" AP50 ":metric}${diff(data.ia[k]-data.nms[k])}。`);
-  text("errors",`从普通 NMS 切换到 IA-NMS，误检数由 ${num(data.nms.fp)} 变为 ${num(data.ia.fp)}，漏检数由 ${num(data.nms.fn)} 变为 ${num(data.ia.fn)}。`);
+  text("size",t(`${num(data.pairs)} pairs · ${num(data.gt)} IR boxes`,
+    num(data.pairs)+" 对图像　"+num(data.gt)+" 个红外标注框"));
+  text("localNote",t(group==="bright" ? "Every image in this group has an illumination weight of 1. Both NMS methods rank boxes identically and produce the same results." :
+    `With IA-NMS in place of standard NMS, ${k==="ap"?"AP50":metric.toLowerCase()} ${change(data.ia[k]-data.nms[k])}.`,
+    group==="bright"?"本组图像的光照权重均为 1，两种 NMS 的排序与结果相同。":`相比普通 NMS，IA-NMS 的${metric==="AP50"?" AP50 ":metric}${diff(data.ia[k]-data.nms[k])}。`));
+  text("errors",t(`False positives went from ${num(data.nms.fp)} to ${num(data.ia.fp)}, and missed detections went from ${num(data.nms.fn)} to ${num(data.ia.fn)}.`,
+    `从普通 NMS 切换到 IA-NMS，误检数由 ${num(data.nms.fp)} 变为 ${num(data.ia.fp)}，漏检数由 ${num(data.nms.fn)} 变为 ${num(data.ia.fn)}。`));
 }
 segment("group",g=>{group=g;localBars();});
 ["training","metric"].forEach(k=>on(k,"change",localBars));
-text("controlNote",`固定 IA-NMS 后，等权训练的全测试集 AP50 为 ${pct(STUDY.uniform.all.ia.ap)}，加权训练为 ${pct(STUDY.weighted.all.ia.ap)}。本次单种子实验没有观察到训练加权带来的提升。两组使用同一批训练图像、相同补框规则和网络结构，只改变回归权重。`);
-segment("mu",m=>{
+function controlNote(){
+  text("controlNote",t(`With IA-NMS, full-test AP50 was ${pct(STUDY.uniform.all.ia.ap)} for uniform training weights and ${pct(STUDY.weighted.all.ia.ap)} for uncertainty weighting. Weighting did not improve AP50 in this single-seed experiment. Both runs used the same images, replacement boxes and network architecture. Only the box regression weights changed.`,
+    `固定 IA-NMS 后，等权训练的全测试集 AP50 为 ${pct(STUDY.uniform.all.ia.ap)}，加权训练为 ${pct(STUDY.weighted.all.ia.ap)}。本次单种子实验没有观察到训练加权带来的提升。两组使用同一批训练图像、相同补框规则和网络结构，只改变回归权重。`));
+}
+controlNote();
+function alignment(m){
   const n=STUDY.weighted.all.gt, a=STUDY.alignment[m], z=STUDY.zero;
   const parts=[a,n-a-z,z];
   $("alignBar").innerHTML=parts.map(x=>`<div style="width:${100*x/n}%"></div>`).join("");
-  $("alignLegend").innerHTML=parts.map((x,i)=>`<span><b></b>${["对齐","有交集但未对齐","无交集"][i]}　${num(x)}</span>`).join("");
-  text("matchNote",`以每个红外框为基准，在同图 RGB 标注中寻找最大交并比。达到 ${(+m/100).toFixed(1)} 的占 ${pct(100*a/n)}。无交集可能来自漏标，也可能是错位，仅凭几何关系无法区分。`);
-});
+  $("alignLegend").innerHTML=parts.map((x,i)=>`<span><b></b>${[t("Aligned", "对齐"),t("Overlap below threshold", "有交集但未对齐"),t("No overlap", "无交集")][i]}　${num(x)}</span>`).join("");
+  text("matchNote",t(`For each infrared box, we found the RGB annotation with the highest IoU in the same image. ${pct(100*a/n)} of infrared boxes reached an IoU of at least ${(+m/100).toFixed(1)}. Zero overlap can mean either a missing annotation or a large offset. Geometry alone cannot distinguish them.`,
+    `以每个红外框为基准，在同图 RGB 标注中寻找最大交并比。达到 ${(+m/100).toFixed(1)} 的占 ${pct(100*a/n)}。无交集可能来自漏标，也可能是错位，仅凭几何关系无法区分。`));
+}
+segment("mu",alignment);
 on("copy","click",async()=>{
   const label=$("copy").querySelector("span");
   try {
     await navigator.clipboard.writeText($("bib").textContent);
-    label.textContent="已复制";
+    label.textContent=t("Copied", "已复制");
   } catch {
     const r=document.createRange();
     r.selectNodeContents($("bib")); const s=getSelection();
     s.removeAllRanges();s.addRange(r);
-    label.textContent=document.execCommand("copy")?"已复制":"已选中，请复制";
+    label.textContent=document.execCommand("copy")?t("Copied", "已复制"):t("Selected for copying", "已选中，请复制");
   }
-  setTimeout(()=>label.textContent="复制 BibTeX",2200);
+  setTimeout(()=>label.textContent=t("Copy BibTeX", "复制 BibTeX"),2200);
+});
+
+// Redraw only translated output. Keep the scene, slider values and filters intact.
+window.addEventListener("ua-language", () => {
+  const selected = id => $(id).querySelector('[aria-pressed="true"]').dataset.value;
+  menu(false);
+  labelScenes();
+  showStage();
+  showFrame();
+  graph(selected("phase"));
+  lab();
+  paperBars();
+  localBars();
+  controlNote();
+  alignment(selected("mu"));
+  highlight();
 });

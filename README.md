@@ -1,18 +1,20 @@
 # UA-CMDet 课程项目
 
-[交互展示页](https://fang181.github.io/ua-cmdet-project/) · [原论文](https://doi.org/10.1109/TCSVT.2022.3168279) · [作者代码](https://github.com/SunYM2020/UA-CMDet) · [DroneVehicle](https://github.com/VisDrone/DroneVehicle)
+[English demo](https://fang181.github.io/ua-cmdet-project/) · [中文展示页](https://fang181.github.io/ua-cmdet-project/?lang=zh) · [原论文](https://doi.org/10.1109/TCSVT.2022.3168279) · [作者代码](https://github.com/SunYM2020/UA-CMDet) · [DroneVehicle](https://github.com/VisDrone/DroneVehicle)
 
 本项目对 Sun、Cao、Zhu 和 Hu 的 IEEE TCSVT 2022 论文进行独立解读。原论文结果取自期刊版表 III 和表 V。本站的预测框、训练权重、逐图数据和视频来自课程补充实验。
 
 ## 运行网页
 
+展示页默认使用英文。点击右上角的 **EN / 中文** 可切换页面、图表和视频的语言，当前场景与参数保持不变。中文链接带有 `?lang=zh`，可直接分享。
+
 完整课程源码包解压后，直接用现代浏览器打开 `site/index.html`。页面无打包过程、CDN 和后端依赖。GitHub 公开仓库以 `site` 目录的内容为根目录，使用 main 分支的根目录发布。公开仓库中的 `experiment.zip` 提供实验脚本、训练权重和评测结果。
 
 ## 文件
 
-- `site/index.html`、`style.css`、`app.js`、`mark.svg` 是网页、流程图、交互动画和标识的源码。
+- `site/index.html`、`language.js`、`style.css`、`app.js`、`mark.svg` 是双语网页、流程图、交互动画和标识的源码。
 - `site/data.js` 包含展示样本、伪彩色查找表、旋转框与评测汇总。图像内嵌可避免本地文件跨域访问问题。
-- `site/detection.mp4` 是 1440 × 810、24 fps、36 秒的无声实验演示，6 个片段逐一展示测试图像与预测结果。
+- `site/detection-en.mp4` 和 `site/detection.mp4` 分别为英文、中文演示视频，配套封面为 `poster-en.jpg` 和 `poster.jpg`。视频为 1440 × 810、24 fps、36 秒的无声演示，6 个片段逐一展示测试图像与预测结果。
 - 完整课程源码包中的 `assets` 保存 7 对裁边后无损图像和逐场景模型输出。公开实验包可用下述命令从原始数据重建。
 - `results` 保存两套模型参数、损失、JSON 指标、抽样清单及逐图计数。后缀 `_uniform` 表示等权对照。
 - `experiment` 提供数据处理、训练、评估、网页数据导出、视频制作和一致性检查脚本。不附带整套数据集或论文 PDF。
@@ -35,7 +37,7 @@ python experiment/verify.py
 python experiment/video.py
 ```
 
-使用已附权重时可跳过两条训练命令。只核对现有统计时直接执行 `python experiment/verify.py` 即可，无需下载数据集。完整课程源码包可直接执行 `python experiment/export.py` 与 `python experiment/video.py` 重建网页数据和视频。视频生成脚本默认使用 Windows 微软雅黑字体，也可通过 `--fonts` 指定包含 msyh.ttc 和 msyhbd.ttc 的字体目录。
+使用已附权重时可跳过两条训练命令。只核对现有统计时直接执行 `python experiment/verify.py` 即可，无需下载数据集。完整课程源码包可直接执行 `python experiment/export.py` 与 `python experiment/video.py` 重建网页数据和视频。视频脚本默认生成中英文两个版本，可用 `--lang en` 或 `--lang zh` 单独生成一个版本。脚本默认读取 Windows 字体目录，也可通过 `--fonts` 指定字体目录。英文使用 segoeui.ttf 和 segoeuib.ttf，中文使用 msyh.ttc 和 msyhbd.ttc。
 
 ## 实验约定
 

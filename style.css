@@ -302,4 +302,66 @@ video{width:100%;max-height:calc(94dvh - 54px);display:block}
   pre{font-size:12px}
   footer{font-size:12px}
 }
+/* Language selector and responsive type */
+.actions,.languages{display:flex;align-items:center}
+.actions{gap:22px}
+.languages{background:#f2f5fa;border-radius:20px;padding:3px;border:1px solid #e0e6ef;gap:2px}
+.languages button{color:#445574;border-radius:16px;min-width:42px;height:28px;font-size:13px;font-weight:600;line-height:1}
+.languages button:hover{color:var(--blue)}
+.languages button[aria-pressed=true]{background:white;color:var(--blue);box-shadow:0 1px 4px #16326626}
+.phrase,.hero h2 .phrase{display:contents}
+h4 .phrase{color:inherit;font-size:inherit}
+html:lang(en) .hero h2{letter-spacing:-.025em;line-height:1.26}
+html:lang(en) .hero h2>span:last-child{display:block}
+html:lang(en) .score span{width:56px}
+html:lang(en) .pager b{min-width:7em}
+.card-title,.legend,.downloads,footer .wrap{flex-wrap:wrap}
+.seg,#reset,.check input{flex-shrink:0}
+.slider output{white-space:nowrap}
+@media(min-width:801px){
+  nav{gap:clamp(14px,2.4vw,36px);margin-right:0}
+  html:lang(en) .hero{padding:38px 18px 34px}
+}
+@media(max-width:1100px){
+  .actions{gap:15px}
+  .repo{font-size:0;gap:0}
+  .repo i:last-child{display:none}
+  html:lang(en) .drag-hint{min-width:auto}
+}
+@media(min-width:801px) and (max-width:930px){
+  nav{gap:14px;font-size:14px}
+  html:lang(en) .drag-hint{display:none}
+}
+@media(max-width:800px){
+  .actions{margin-left:auto;gap:12px}
+  .navwrap{gap:12px}
+  html:lang(en) .hero h2>span:last-child{display:inline}
+  html:lang(en) .affil .divider{display:none}
+  html:lang(en) .affil span:last-child{display:block}
+}
+@media(min-width:621px) and (max-width:720px){
+  .thumbs button{width:42px;height:33px}
+  .thumbs{gap:8px}
+  .pager{gap:9px}
+}
+@media(max-width:620px){
+  html:lang(en) .hero h2{line-height:1.33;max-width:450px;margin-inline:auto}
+  html:lang(en) .seg button{padding-inline:9px}
+  html:lang(en) .lab .card-title h3{flex:1}
+  html:lang(en) .legend{column-gap:10px;row-gap:5px}
+  html:lang(en) .detailrow{gap:10px}
+  footer .wrap{gap:8px}
+}
+@media(max-width:400px){
+  .navwrap{gap:8px}
+  .languages button{min-width:36px}
+  html:lang(en) .btn{padding-inline:10px;font-size:13px}
+  html:lang(en) .seg button{padding-inline:6px}
+  html:lang(en) .legend{font-size:11px}
+}
+@media(max-width:359px){
+  .brand{font-size:17px;gap:5px}
+  .brand img{width:24px}
+  .actions,.navwrap{gap:7px}
+}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}

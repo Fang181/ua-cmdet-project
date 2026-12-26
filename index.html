@@ -1,30 +1,37 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#ffffff">
-  <meta name="description" content="UA-CMDet 论文交互解读。拖动对比 DroneVehicle 的 RGB 和红外图像，探索不确定性加权，查看轻量检测器的实测结果。">
-  <title>UA-CMDet · 无人机 RGB 与红外跨模态车辆检测</title>
+  <meta name="description" content="Explore UA-CMDet with paired RGB and infrared aerial images, interactive uncertainty weights and a lightweight vehicle detection experiment." data-zh-content="UA-CMDet 论文交互解读。拖动对比 DroneVehicle 的 RGB 和红外图像，探索不确定性加权，查看轻量检测器的实测结果。">
+  <title data-zh="UA-CMDet · 无人机 RGB 与红外跨模态车辆检测">UA-CMDet · Drone-Based RGB-Infrared Vehicle Detection</title>
   <link rel="icon" href="mark.svg">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=2">
+  <script defer src="language.js"></script>
   <script defer src="data.js"></script>
-  <script defer src="app.js"></script>
+  <script defer src="app.js?v=2"></script>
 </head>
 <body>
-<a class="skip" href="#method">跳到方法解析</a>
+<a class="skip" href="#method" data-zh="跳到方法解析">Skip to method</a>
 <header>
   <div class="navwrap">
     <a href="#overview" class="brand"><img width="35" height="35" src="mark.svg" alt="">UA-CMDet</a>
-    <nav id="nav" aria-label="章节">
-      <a href="#overview" class="current">概览</a>
-      <a href="#method">方法解析</a>
-      <a href="#paper">论文结果</a>
-      <a href="#experiment">补充实验</a>
-      <a href="#citation">引用</a>
+    <nav id="nav" aria-label="Sections" data-zh-aria-label="章节">
+      <a href="#overview" class="current" data-zh="概览">Overview</a>
+      <a href="#method" data-zh="方法解析">Method</a>
+      <a href="#paper" data-zh="论文结果">Paper results</a>
+      <a href="#experiment" data-zh="补充实验">Experiments</a>
+      <a href="#citation" data-zh="引用">Citation</a>
     </nav>
-    <a class="repo" href="https://github.com/Fang181/ua-cmdet-project" target="_blank" rel="noopener"><i data-icon="github"></i>GitHub<i data-icon="out"></i></a>
-    <button id="menu" aria-label="展开导航" aria-controls="nav" aria-expanded="false"><i data-icon="menu"></i></button>
+    <div class="actions">
+      <div class="languages" role="group" aria-label="Language" data-zh-aria-label="语言">
+        <button lang="en" data-lang="en" aria-pressed="true" aria-label="English">EN</button>
+        <button lang="zh-CN" data-lang="zh" aria-pressed="false" aria-label="中文">中文</button>
+      </div>
+      <a class="repo" href="https://github.com/Fang181/ua-cmdet-project" target="_blank" rel="noopener"><i data-icon="github"></i>GitHub<i data-icon="out"></i></a>
+    </div>
+    <button id="menu" aria-label="Open navigation" data-zh-aria-label="展开导航" aria-controls="nav" aria-expanded="false"><i data-icon="menu"></i></button>
   </div>
 </header>
 <main>
@@ -32,52 +39,52 @@
     <div class="hero">
       <div class="venue">IEEE TCSVT <b>·</b> 2022</div>
       <h1 id="title"><span>UA</span>-CMDet</h1>
-      <h2>基于不确定性感知学习的<span>无人机 RGB 与红外跨模态车辆检测</span></h2>
+      <h2><span class="phrase" data-zh="基于不确定性感知学习的">Drone-Based RGB-Infrared Cross-Modality Vehicle Detection </span><span data-zh="无人机 RGB 与红外跨模态车辆检测">via Uncertainty-Aware Learning</span></h2>
       <p class="authors"><span>Yiming Sun<sup>*</sup></span><span>Bing Cao<sup>*</sup></span><span>Pengfei Zhu<sup>†</sup></span><span>Qinghua Hu</span></p>
-      <p class="affil">天津大学智能与计算学部 <span class="divider"></span><span>* 共同第一作者　† 通讯作者</span></p>
+      <p class="affil"><span class="phrase" data-zh="天津大学智能与计算学部 ">College of Intelligence and Computing, Tianjin University </span><span class="divider"></span><span data-zh="* 共同第一作者　† 通讯作者">* Equal contribution　† Corresponding author</span></p>
       <div class="resources">
-        <a class="btn primary" href="https://doi.org/10.1109/TCSVT.2022.3168279" target="_blank" rel="noopener"><i data-icon="paper"></i>论文原文</a>
-        <a class="btn" href="https://github.com/SunYM2020/UA-CMDet" target="_blank" rel="noopener"><i data-icon="github"></i>官方代码</a>
-        <a class="btn" href="https://github.com/VisDrone/DroneVehicle" target="_blank" rel="noopener"><i data-icon="database"></i>数据集</a>
-        <button class="btn" id="play"><i data-icon="play"></i>实验视频</button>
+        <a class="btn primary" href="https://doi.org/10.1109/TCSVT.2022.3168279" target="_blank" rel="noopener"><i data-icon="paper"></i><span class="phrase" data-zh="论文原文">Paper</span></a>
+        <a class="btn" href="https://github.com/SunYM2020/UA-CMDet" target="_blank" rel="noopener"><i data-icon="github"></i><span class="phrase" data-zh="官方代码">Official code</span></a>
+        <a class="btn" href="https://github.com/VisDrone/DroneVehicle" target="_blank" rel="noopener"><i data-icon="database"></i><span class="phrase" data-zh="数据集">Dataset</span></a>
+        <button class="btn" id="play"><i data-icon="play"></i><span class="phrase" data-zh="实验视频">Demo video</span></button>
       </div>
     </div>
     <div class="wrap">
       <figure class="showcase">
         <div class="stage" id="stage">
           <div class="compare" id="compare">
-            <div class="plane"><img id="visible" alt="无人机可见光图像"><div id="heat"><canvas id="thermal" width="640" height="512" aria-label="同一位置的红外图像"></canvas></div>
+            <div class="plane"><img id="visible" alt="RGB image from the drone" data-zh-alt="无人机可见光图像"><div id="heat"><canvas id="thermal" width="640" height="512" aria-label="Infrared image of the same scene" data-zh-aria-label="同一位置的红外图像"></canvas></div>
               <svg id="overlay" viewBox="0 0 640 512" aria-hidden="true"></svg>
             </div>
-            <span class="chip left"><b></b>RGB 可见光</span>
-            <span class="chip right"><b></b>IR 红外</span>
+            <span class="chip left"><b></b><span class="phrase" data-zh="RGB 可见光">RGB · Visible</span></span>
+            <span class="chip right"><b></b><span class="phrase" data-zh="IR 红外">IR · Infrared</span></span>
             <div class="line"><span><i data-icon="compare"></i></span></div>
-            <input type="range" id="split" value="50" min="0" max="100" aria-label="拖动分隔线比较两种图像">
+            <input type="range" id="split" value="50" min="0" max="100" aria-label="Drag the divider to compare RGB and infrared images" data-zh-aria-label="拖动分隔线比较两种图像">
           </div>
-          <button type="button" id="expand" aria-label="查看完整图像" title="查看完整图像"><i data-icon="expand"></i></button>
+          <button type="button" id="expand" aria-label="Show full image" data-zh-aria-label="查看完整图像" title="Show full image" data-zh-title="查看完整图像"><i data-icon="expand"></i></button>
           <div class="image-controls">
-            <button id="boxes" aria-pressed="true"><i data-icon="box"></i>检测框</button>
-            <button id="color" aria-pressed="true"><i data-icon="palette"></i>伪彩色</button>
+            <button id="boxes" aria-pressed="true"><i data-icon="box"></i><span class="phrase" data-zh="检测框">Boxes</span></button>
+            <button id="color" aria-pressed="true"><i data-icon="palette"></i><span class="phrase" data-zh="伪彩色">False color</span></button>
           </div>
         </div>
         <figcaption>
-          <div class="pager"><button id="prev" aria-label="上一组"><i data-icon="left"></i></button><b id="sceneName"></b><button id="next" aria-label="下一组"><i data-icon="right"></i></button></div>
-          <div class="thumbs" id="thumbs" aria-label="选择场景"></div>
-          <span class="drag-hint"><i data-icon="slide"></i>左右拖动对比</span>
+          <div class="pager"><button id="prev" aria-label="Previous scene" data-zh-aria-label="上一组"><i data-icon="left"></i></button><b id="sceneName"></b><button id="next" aria-label="Next scene" data-zh-aria-label="下一组"><i data-icon="right"></i></button></div>
+          <div class="thumbs" id="thumbs" aria-label="Choose a scene" data-zh-aria-label="选择场景"></div>
+          <span class="drag-hint"><i data-icon="slide"></i><span class="phrase" data-zh="左右拖动对比">Drag to compare</span></span>
         </figcaption>
-        <div class="detailrow"><p id="sceneNote" aria-live="polite"></p><a href="#inspect" id="jump">查看完整检测结果<i data-icon="arrow"></i></a></div>
-        <p class="micro">DroneVehicle 测试集 · <span id="sampleId"></span>　框为本项目轻量模型的 IA-NMS 输出。红外伪彩色仅用于显示。</p>
+        <div class="detailrow"><p id="sceneNote" aria-live="polite"></p><a href="#inspect" id="jump"><span class="phrase" data-zh="查看完整检测结果">Inspect predictions</span><i data-icon="arrow"></i></a></div>
+        <p class="micro"><span class="phrase" data-zh="DroneVehicle 测试集 · ">DroneVehicle test set · </span><span id="sampleId"></span><span class="phrase" data-zh="　框为本项目轻量模型的 IA-NMS 输出。红外伪彩色仅用于显示。">. Boxes show our lightweight detector’s IA-NMS predictions. False color is for display only.</span></p>
       </figure>
       <div class="intro">
-        <h2>夜色中，该相信哪一个镜头？</h2>
-        <p>当路灯只能照亮半条街，RGB 相机很难看清阴影里的车。红外相机能找回车身轮廓，却也可能把余热留下的“鬼影”当成车辆。两台相机的视角稍有差别，同一辆车的标注框还会错开。</p>
-        <p>UA-CMDet 把这个问题分成两步。训练时，它让位置不可靠的标注对回归损失影响更小。推理时，它根据整幅图的亮度调整 RGB 候选框的分数，再决定保留哪些框。</p>
+        <h2 data-zh="夜色中，该相信哪一个镜头？">Which camera should you trust after dark?</h2>
+        <p data-zh="当路灯只能照亮半条街，RGB 相机很难看清阴影里的车。红外相机能找回车身轮廓，却也可能把余热留下的“鬼影”当成车辆。两台相机的视角稍有差别，同一辆车的标注框还会错开。">A streetlight may illuminate only half a road. An RGB camera can miss cars in the shadows, while an infrared camera can mistake residual heat for a vehicle. Even when both cameras see the same car, a slight difference in viewpoint can shift its bounding box.</p>
+        <p data-zh="UA-CMDet 把这个问题分成两步。训练时，它让位置不可靠的标注对回归损失影响更小。推理时，它根据整幅图的亮度调整 RGB 候选框的分数，再决定保留哪些框。">UA-CMDet addresses these problems at two stages. During training, it gives less weight to location errors when the annotations are uncertain. At inference, it uses image brightness to adjust RGB scores before choosing which boxes to keep.</p>
       </div>
       <div class="stats">
-        <div><strong>28,439</strong><span>RGB 与红外图像对</span></div>
-        <div><strong>953,087</strong><span>两种模态的目标标注</span></div>
-        <div><strong>5</strong><span>车辆类别</span></div>
-        <div><strong>64.01<span>%</span></strong><span>原论文测试集 mAP</span></div>
+        <div><strong>28,439</strong><span data-zh="RGB 与红外图像对">RGB–infrared pairs</span></div>
+        <div><strong>953,087</strong><span data-zh="两种模态的目标标注">Annotations across both views</span></div>
+        <div><strong>5</strong><span data-zh="车辆类别">Vehicle classes</span></div>
+        <div><strong>64.01<span>%</span></strong><span data-zh="原论文测试集 mAP">Test mAP in the paper</span></div>
       </div>
     </div>
   </section>
@@ -85,22 +92,22 @@
   <section id="method" class="block tint">
     <div class="wrap">
       <div class="tag">01　/　METHOD</div>
-      <h2>从两幅图像到一组检测框</h2>
-      <p class="lead">切换训练与推理，看看同一套网络在两个阶段如何使用不确定性。</p>
+      <h2 data-zh="从两幅图像到一组检测框">From two views to one set of detections</h2>
+      <p class="lead" data-zh="切换训练与推理，看看同一套网络在两个阶段如何使用不确定性。">Switch between training and inference to see how the network uses uncertainty at each stage.</p>
       <div class="card pipeline">
-        <div class="card-title"><h3>三分支检测网络</h3><div class="seg" id="phase"><button data-value="train" aria-pressed="true">训练</button><button data-value="infer">推理</button></div></div>
+        <div class="card-title"><h3 data-zh="三分支检测网络">Three detection branches</h3><div class="seg" id="phase"><button data-value="train" aria-pressed="true" data-zh="训练">Training</button><button data-value="infer" data-zh="推理">Inference</button></div></div>
         <div class="diagram" id="diagram"></div>
         <p id="flowText" aria-live="polite"></p>
       </div>
       <div class="copy">
-        <h3>三条分支各学什么？</h3>
-        <p>两条 ResNet-50 + FPN 主干分别输出下采样 4、8、16、32、64 倍的特征图。每个尺度上，两组 256 通道特征沿通道拼接，再经过 1 × 1 卷积混合、降维。可见光、红外和融合特征分别进入独立的检测头。每个检测头先由 RPN 提出水平框，再由 RoI Transformer 将它转成带方向的候选框，预测类别和位置。</p>
+        <h3 data-zh="三条分支各学什么？">What does each branch learn?</h3>
+        <p data-zh="两条 ResNet-50 + FPN 主干分别输出下采样 4、8、16、32、64 倍的特征图。每个尺度上，两组 256 通道特征沿通道拼接，再经过 1 × 1 卷积混合、降维。可见光、红外和融合特征分别进入独立的检测头。每个检测头先由 RPN 提出水平框，再由 RoI Transformer 将它转成带方向的候选框，预测类别和位置。">Separate ResNet-50 backbones with feature pyramids produce RGB and infrared feature maps at strides of 4, 8, 16, 32 and 64. At each scale, the fusion module concatenates two 256-channel maps and mixes them with a 1 × 1 convolution to reduce the channel count. The RGB, infrared and fused features each feed a separate detection head. A region proposal network first proposes horizontal boxes. RoI Transformer then rotates the proposals and predicts each vehicle’s class and location.</p>
       </div>
       <div class="card lab">
-        <div class="card-title"><h3>试一试光照与错位的影响</h3><button id="reset" class="link"><i data-icon="reset"></i>重置</button></div>
+        <div class="card-title"><h3 data-zh="试一试光照与错位的影响">Explore lighting and misalignment</h3><button id="reset" class="link"><i data-icon="reset"></i><span class="phrase" data-zh="重置">Reset</span></button></div>
         <div class="labgrid">
           <div>
-            <svg id="overlap" viewBox="0 0 380 170" role="img" aria-label="等大标注框水平错位与重叠示意">
+            <svg id="overlap" viewBox="0 0 380 170" role="img" aria-label="Horizontal offset and overlap of two equal boxes" data-zh-aria-label="等大标注框水平错位与重叠示意">
               <defs><pattern id="grid" patternUnits="userSpaceOnUse" width="19" height="19"><path d="M0 19V0H19" stroke="#d9e1f2" fill="none"/></pattern></defs>
               <rect width="380" height="170" fill="url(#grid)"/>
               <g transform="translate(32,40)">
@@ -109,31 +116,31 @@
                 <rect id="moving" x="0" width="170" height="84" fill="#3876ff" fill-opacity=".12" stroke="#245bed" stroke-width="2.3"/>
               </g>
             </svg>
-            <div class="legend"><span><b></b>RGB 框</span><span><b></b>红外框</span><span><b></b>重叠区域</span></div>
-            <label class="slider" for="dark">暗像素占比 D <output id="dv"></output></label>
+            <div class="legend"><span><b></b><span class="phrase" data-zh="RGB 框">RGB box</span></span><span><b></b><span class="phrase" data-zh="红外框">IR box</span></span><span><b></b><span class="phrase" data-zh="重叠区域">Overlap</span></span></div>
+            <label class="slider" for="dark"><span class="phrase" data-zh="暗像素占比 D ">Dark pixel fraction D </span><output id="dv"></output></label>
             <input class="range" type="range" id="dark" min="0" max="100" step="1" value="70">
-            <label class="slider" for="shift">横向偏移量 / 框宽 <output id="sv"></output></label>
+            <label class="slider" for="shift"><span class="phrase" data-zh="横向偏移量 / 框宽 ">Horizontal shift / box width </span><output id="sv"></output></label>
             <input class="range" type="range" id="shift" min="0" max="80" step="1" value="25">
-            <label class="check"><input type="checkbox" id="missing">模拟 RGB 漏标，由红外框补齐</label>
+            <label class="check"><input type="checkbox" id="missing"><span class="phrase" data-zh="模拟 RGB 漏标，由红外框补齐">Use the IR box for a missing RGB annotation</span></label>
           </div>
           <div class="math" aria-live="polite">
-            <h4>训练　<span>UAM</span></h4>
+            <h4><span class="phrase" data-zh="训练　">Training · </span><span>UAM</span></h4>
             <dl>
-              <div><dt>跨模态交并比</dt><dd id="iou"></dd></div>
-              <div><dt>光照权重 ω<sub>iv</sub></dt><dd id="iv"></dd></div>
-              <div><dt>RGB 回归权重 ω<sub>R</sub></dt><dd id="wr"></dd></div>
+              <div><dt data-zh="跨模态交并比">Cross-modal IoU</dt><dd id="iou"></dd></div>
+              <div><dt><span class="phrase" data-zh="光照权重 ω">Illumination weight ω</span><sub>iv</sub></dt><dd id="iv"></dd></div>
+              <div><dt><span class="phrase" data-zh="RGB 回归权重 ω">RGB regression weight ω</span><sub>R</sub></dt><dd id="wr"></dd></div>
             </dl>
             <p id="reason"></p>
-            <h4>推理　<span>IA-NMS</span></h4>
+            <h4><span class="phrase" data-zh="推理　">Inference · </span><span>IA-NMS</span></h4>
             <div id="scores"></div>
             <p id="decision"></p>
           </div>
         </div>
-        <details><summary>展开公式、阈值和演示假设</summary>
-          <p><b>框匹配（式 1）</b>　对 RGB 和红外的真实标注框求交集面积与并集面积之比。以每个红外框为一列，在所有 RGB 框中取最大 IoU，达到 0.8 视为对齐。这里是同高等宽的两个框，偏移占框宽的比例为 d，所以交并比为 (1 − d) / (1 + d)。</p>
-          <p><b>光照与补标（式 2、3）</b>　D 是 RGB 转灰度后灰度值小于 60 的像素占比。仅当 D &gt; 0.45 时，ω<sub>iv</sub> = 1 − D，否则取 1。已对齐的 RGB 框取光照权重，未对齐且有交集时再乘交并比。补入的 RGB 框直接取 0.1。红外原有框权重为 1，补入框取 ω<sub>inf</sub>，融合分支沿用红外权重。</p>
-          <p><b>加权回归（式 4–6）</b>　对前景目标，L<sub>loc</sub> = ω<sub>j</sub> ∑ Smooth L1(tᵢ − vᵢ)，五个分量是中心横纵坐标、宽、高和角度。每个分支的分类交叉熵不乘该权重，最后相加三个分支的损失。</p>
-          <p><b>候选框排序</b>　演示假定三个预测属于同类，彼此 IoU 均超过推理抑制阈值 0.1。原始分数是教学设定，只有 RGB 分数乘 ω<sub>iv</sub>。这里没有用到训练标注框的 IoU，推理也不需要真实标注。</p>
+        <details><summary data-zh="展开公式、阈值和演示假设">Equations, thresholds and assumptions</summary>
+          <p><b data-zh="框匹配（式 1）">Matching boxes (Eq. 1)</b><span class="phrase" data-zh="　对 RGB 和红外的真实标注框求交集面积与并集面积之比。以每个红外框为一列，在所有 RGB 框中取最大 IoU，达到 0.8 视为对齐。这里是同高等宽的两个框，偏移占框宽的比例为 d，所以交并比为 (1 − d) / (1 + d)。"> For each infrared annotation, find the RGB annotation with the highest intersection over union (IoU). The boxes count as aligned at an IoU of 0.8 or higher. In this example the two boxes have equal dimensions. A horizontal shift of d times the width gives IoU = (1 − d) / (1 + d).</span></p>
+          <p><b data-zh="光照与补标（式 2、3）">Illumination and missing annotations (Eqs. 2–3)</b><span class="phrase" data-zh="　D 是 RGB 转灰度后灰度值小于 60 的像素占比。仅当 D &gt; 0.45 时，ω"> D is the fraction of RGB pixels with grayscale intensity below 60. When D &gt; 0.45, ω</span><sub>iv</sub><span class="phrase" data-zh=" = 1 − D，否则取 1。已对齐的 RGB 框取光照权重，未对齐且有交集时再乘交并比。补入的 RGB 框直接取 0.1。红外原有框权重为 1，补入框取 ω"> = 1 − D. Otherwise it equals 1. Aligned RGB boxes use this weight directly. For overlapping but misaligned boxes, multiply it by IoU. A replacement RGB box gets a fixed weight of 0.1. Original IR boxes have weight 1 and replacements have weight ω</span><sub>inf</sub><span class="phrase" data-zh="，融合分支沿用红外权重。">. The fusion branch uses the same weights as the infrared branch.</span></p>
+          <p><b data-zh="加权回归（式 4–6）">Weighted regression (Eqs. 4–6)</b><span class="phrase" data-zh="　对前景目标，L"> For each foreground object, L</span><sub>loc</sub> = ω<sub>j</sub><span class="phrase" data-zh=" ∑ Smooth L1(tᵢ − vᵢ)，五个分量是中心横纵坐标、宽、高和角度。每个分支的分类交叉熵不乘该权重，最后相加三个分支的损失。"> ∑ Smooth L1(tᵢ − vᵢ). The five components describe the center coordinates, width, height and angle. This weight applies only to box regression. The network sums the losses from all three branches, including the unweighted classification terms.</span></p>
+          <p><b data-zh="候选框排序">Ranking predictions</b><span class="phrase" data-zh="　演示假定三个预测属于同类，彼此 IoU 均超过推理抑制阈值 0.1。原始分数是教学设定，只有 RGB 分数乘 ω"> The three example predictions belong to one class, and every pair has IoU above the suppression threshold of 0.1. The scores are illustrative. Only the RGB score is multiplied by ω</span><sub>iv</sub><span class="phrase" data-zh="。这里没有用到训练标注框的 IoU，推理也不需要真实标注。">. Inference requires neither ground-truth boxes nor their cross-modal IoU.</span></p>
         </details>
       </div>
     </div>
@@ -142,19 +149,19 @@
   <section id="paper" class="block">
     <div class="wrap">
       <div class="tag">02　/　PAPER RESULTS</div>
-      <h2>原论文中的增益来自哪里？</h2>
-      <p class="lead">DroneVehicle 测试集，旋转框 IoU &gt; 0.5。下图来自原论文表 III，切换类别可查看各类 AP。</p>
+      <h2 data-zh="原论文中的增益来自哪里？">Which components improved detection?</h2>
+      <p class="lead" data-zh="DroneVehicle 测试集，旋转框 IoU &gt; 0.5。下图来自原论文表 III，切换类别可查看各类 AP。">Table III of the paper reports results on the DroneVehicle test set at oriented IoU &gt; 0.5. Select a vehicle class to see its average precision (AP).</p>
       <div class="card chart">
-        <div class="card-title"><h3>五类车辆的消融实验</h3>
-          <select id="category" aria-label="按车辆类别查看"><option value="0">全部类别 · mAP</option><option value="1">轿车 · car</option><option value="2">货运车 · freight car</option><option value="3">卡车 · truck</option><option value="4">公交车 · bus</option><option value="5">面包车 · van</option></select>
+        <div class="card-title"><h3 data-zh="五类车辆的消融实验">Ablation across five vehicle classes</h3>
+          <select id="category" aria-label="Select vehicle class" data-zh-aria-label="按车辆类别查看"><option value="0" data-zh="全部类别 · mAP">All classes · mAP</option><option value="1" data-zh="轿车 · car">Car</option><option value="2" data-zh="货运车 · freight car">Freight car</option><option value="3" data-zh="卡车 · truck">Truck</option><option value="4" data-zh="公交车 · bus">Bus</option><option value="5" data-zh="面包车 · van">Van</option></select>
         </div>
         <div id="paperBars"></div>
         <p class="insight" id="paperNote" aria-live="polite"></p>
-        <p class="micro">CAT 表示通道拼接。带 UAM 且未使用 IA-NMS 的版本只输出融合分支的预测。</p>
+        <p class="micro" data-zh="CAT 表示通道拼接。带 UAM 且未使用 IA-NMS 的版本只输出融合分支的预测。">CAT denotes channel concatenation. The UAM variant without IA-NMS uses only predictions from the fusion branch.</p>
       </div>
       <div class="copy">
-        <h3>平均值掩盖了哪些差异？</h3>
-        <p>采用通道拼接时，增加 UAM 使 mAP 从 62.53% 升至 63.25%。论文表 V 进一步拆分这 0.72 个百分点，跨模态框匹配贡献 0.07，再加入光照估计提升 0.65。最后使用三分支 IA-NMS，公交车 AP 上升 6.43 个百分点，轿车 AP 却下降 2.25 个百分点。</p>
+        <h3 data-zh="平均值掩盖了哪些差异？">What does the average hide?</h3>
+        <p data-zh="采用通道拼接时，增加 UAM 使 mAP 从 62.53% 升至 63.25%。论文表 V 进一步拆分这 0.72 个百分点，跨模态框匹配贡献 0.07，再加入光照估计提升 0.65。最后使用三分支 IA-NMS，公交车 AP 上升 6.43 个百分点，轿车 AP 却下降 2.25 个百分点。">With channel concatenation, the uncertainty-aware module (UAM) raises mAP from 62.53% to 63.25%. Table V attributes 0.07 of the 0.72 percentage-point gain to cross-modal box matching and a further 0.65 to illumination estimation. Switching from the fusion head alone to three-branch IA-NMS raises bus AP by 6.43 points but lowers car AP by 2.25 points.</p>
       </div>
     </div>
   </section>
@@ -162,66 +169,66 @@
   <section id="experiment" class="block tint">
     <div class="wrap">
       <div class="tag">03　/　OUR EXPERIMENTS</div>
-      <h2>在 8,980 对航拍图上重新检验</h2>
-      <p class="lead">我们把五类车辆合并为一类，用轻量三分支检测器检验光照加权的作用。这里的单类 AP50 与原文五类 mAP 不能直接比较。</p>
+      <h2 data-zh="在 8,980 对航拍图上重新检验">Testing on 8,980 aerial image pairs</h2>
+      <p class="lead" data-zh="我们把五类车辆合并为一类，用轻量三分支检测器检验光照加权的作用。这里的单类 AP50 与原文五类 mAP 不能直接比较。">We merged all five vehicle classes into one and trained a lightweight three-branch detector to test the effects of illumination weighting. Its single-class AP50 cannot be compared directly with the paper’s five-class mAP.</p>
       <div class="card chart local">
-        <div class="card-title"><h3>低光会改变哪条分支的表现？</h3>
-          <div class="seg" id="group"><button data-value="all">全部</button><button data-value="bright">常规光照</button><button data-value="dark" aria-pressed="true">低光</button></div>
+        <div class="card-title"><h3 data-zh="低光会改变哪条分支的表现？">How does low light affect each branch?</h3>
+          <div class="seg" id="group"><button data-value="all" data-zh="全部">All</button><button data-value="bright" data-zh="常规光照">Normal light</button><button data-value="dark" aria-pressed="true" data-zh="低光">Low light</button></div>
         </div>
         <div class="options">
-          <select id="training" aria-label="训练方式"><option value="weighted">不确定性加权训练</option><option value="uniform">等权训练对照</option></select>
-          <select id="metric" aria-label="评测指标"><option value="ap">AP50</option><option value="precision">精确率</option><option value="recall">召回率</option></select>
+          <select id="training" aria-label="Training weights" data-zh-aria-label="训练方式"><option value="weighted" data-zh="不确定性加权训练">Uncertainty weighting</option><option value="uniform" data-zh="等权训练对照">Uniform weights</option></select>
+          <select id="metric" aria-label="Evaluation metric" data-zh-aria-label="评测指标"><option value="ap">AP50</option><option value="precision" data-zh="精确率">Precision</option><option value="recall" data-zh="召回率">Recall</option></select>
           <span id="size"></span>
         </div>
         <div id="localBars"></div>
         <p class="insight" id="localNote" aria-live="polite"></p>
         <p id="errors"></p>
-        <p class="micro">按暗像素占比 D 分组。D &gt; 45% 为低光。精确率、召回率和计数均使用 0.35 置信度阈值，AP50 使用保留的完整得分序列。</p>
+        <p class="micro" data-zh="按暗像素占比 D 分组。D &gt; 45% 为低光。精确率、召回率和计数均使用 0.35 置信度阈值，AP50 使用保留的完整得分序列。">The low-light group contains images with more than 45% dark pixels. Precision, recall and counts use a confidence threshold of 0.35. AP50 uses the full set of retained scores.</p>
       </div>
-      <div class="copy"><h3>两种比较，两个问题</h3>
-        <p>固定加权训练的模型，在低光组把普通 NMS 换成 IA-NMS，AP50 提高 2.93 个百分点。全测试集上，只用融合分支达到 87.54%，高于 IA-NMS 的 85.26%。光照校正减少了直接合并带来的干扰，但多分支并不总能胜过单独的融合头。</p>
+      <div class="copy"><h3 data-zh="两种比较，两个问题">Training weights and inference scores</h3>
+        <p data-zh="固定加权训练的模型，在低光组把普通 NMS 换成 IA-NMS，AP50 提高 2.93 个百分点。全测试集上，只用融合分支达到 87.54%，高于 IA-NMS 的 85.26%。光照校正减少了直接合并带来的干扰，但多分支并不总能胜过单独的融合头。">For the weighted model, replacing standard NMS with IA-NMS raised low-light AP50 by 2.93 percentage points. Across the full test set, the fusion branch alone scored 87.54%, ahead of IA-NMS at 85.26%. Adjusting RGB scores helped when combining all three branches, but the fusion head alone still performed best overall.</p>
         <p id="controlNote"></p>
       </div>
       <div class="card align">
-        <div class="card-title"><h3>两种标注能对上多少？</h3>
-          <div class="seg" id="mu" aria-label="对齐阈值"><button data-value="50">0.5</button><button data-value="80" aria-pressed="true">0.8</button><button data-value="90">0.9</button></div>
+        <div class="card-title"><h3 data-zh="两种标注能对上多少？">How often do annotations align?</h3>
+          <div class="seg" id="mu" aria-label="Alignment threshold" data-zh-aria-label="对齐阈值"><button data-value="50">0.5</button><button data-value="80" aria-pressed="true">0.8</button><button data-value="90">0.9</button></div>
         </div>
         <div class="barstack" id="alignBar"></div><div id="alignLegend"></div>
         <p id="matchNote" aria-live="polite"></p>
       </div>
       <div id="inspect">
-        <h3>逐帧查看预测</h3>
-        <p>选择场景、分支和置信度，对照红外标注查看哪些车辆被保留。</p>
+        <h3 data-zh="逐帧查看预测">Inspect individual predictions</h3>
+        <p data-zh="选择场景、分支和置信度，对照红外标注查看哪些车辆被保留。">Choose a scene, detection method and confidence threshold. Compare the remaining predictions with the infrared annotations.</p>
         <div class="card explorer">
           <div class="panel">
-            <div class="canvas"><img id="frame" alt="当前测试样本"><svg id="results" viewBox="0 0 640 512" aria-hidden="true"></svg></div>
-            <div class="legend"><span><b></b>正确检测</span><span><b></b>误检</span><span><b></b>红外标注</span></div>
+            <div class="canvas"><img id="frame" alt="Selected test scene" data-zh-alt="当前测试样本"><svg id="results" viewBox="0 0 640 512" aria-hidden="true"></svg></div>
+            <div class="legend"><span><b></b><span class="phrase" data-zh="正确检测">Correct</span></span><span><b></b><span class="phrase" data-zh="误检">False positive</span></span><span><b></b><span class="phrase" data-zh="红外标注">IR ground truth</span></span></div>
           </div>
           <div class="side">
-            <label for="scene">测试样本</label><select id="scene"></select>
-            <label for="mode">检测方式</label><select id="mode"><option value="rgb">RGB 分支</option><option value="ir">红外分支</option><option value="fusion">融合分支</option><option value="nms">三分支 + 普通 NMS</option><option value="ia" selected>三分支 + IA-NMS</option></select>
-            <div class="seg" id="base"><button data-value="rgb">可见光底图</button><button data-value="ir" aria-pressed="true">红外底图</button></div>
-            <label class="slider" for="confidence">置信度阈值<output id="confidenceValue"></output></label>
+            <label for="scene" data-zh="测试样本">Test image pair</label><select id="scene"></select>
+            <label for="mode" data-zh="检测方式">Detection method</label><select id="mode"><option value="rgb" data-zh="RGB 分支">RGB branch</option><option value="ir" data-zh="红外分支">Infrared branch</option><option value="fusion" data-zh="融合分支">Fusion branch</option><option value="nms" data-zh="三分支 + 普通 NMS">Three branches + NMS</option><option value="ia" selected data-zh="三分支 + IA-NMS">Three branches + IA-NMS</option></select>
+            <div class="seg" id="base"><button data-value="rgb" data-zh="可见光底图">RGB view</button><button data-value="ir" aria-pressed="true" data-zh="红外底图">Infrared view</button></div>
+            <label class="slider" for="confidence"><span class="phrase" data-zh="置信度阈值">Confidence threshold</span><output id="confidenceValue"></output></label>
             <input id="confidence" type="range" class="range" value="35" min="5" max="95">
-            <label class="check"><input type="checkbox" id="gt">叠加红外真实标注</label>
+            <label class="check"><input type="checkbox" id="gt"><span class="phrase" data-zh="叠加红外真实标注">Show infrared ground truth</span></label>
             <div id="counts" aria-live="polite"></div>
           </div>
         </div>
       </div>
       <div class="film">
-        <div><h3>36 秒看懂检测结果</h3><p>六组测试图像依次展示单分支预测、光照校正带来的变化，以及密集车阵中出现的漏检。视频由静态测试样本和模型输出制成。</p><button class="btn primary" id="watch"><i data-icon="play"></i>播放视频</button> <a href="detection.mp4" download class="link"><i data-icon="download"></i>下载 MP4</a></div>
-        <button class="poster" aria-label="播放实验结果视频"><img loading="lazy" src="poster.jpg" alt="夜间车辆的两路检测结果"></button>
+        <div><h3 data-zh="36 秒看懂检测结果">Detection results in 36 seconds</h3><p data-zh="六组测试图像依次展示单分支预测、光照校正带来的变化，以及密集车阵中出现的漏检。视频由静态测试样本和模型输出制成。">Six test scenes show how the branches differ, when illumination correction helps and where it misses cars in a crowded lot. The video combines still images with model predictions.</p><button class="btn primary" id="watch"><i data-icon="play"></i><span class="phrase" data-zh="播放视频">Play video</span></button> <a href="detection-en.mp4" download class="link"><i data-icon="download"></i><span class="phrase" data-zh="下载 MP4">Download MP4</span></a></div>
+        <button class="poster" aria-label="Play the results video" data-zh-aria-label="播放实验结果视频"><img loading="lazy" src="poster-en.jpg" alt="Two sets of predictions for a nighttime scene" data-zh-alt="夜间车辆的两路检测结果"></button>
       </div>
       <details class="protocol">
-        <summary>实验设置、限制与可复现文件</summary>
-        <p>从 17,990 对训练图像中以种子 2022 无放回抽取 4,096 对。去除四周 100 像素白边，在 640 × 512 有效区域计算灰度，缩小至 320 × 256 后输入网络。两组均随机初始化，使用相同样本和种子，AdamW 训练 12 轮，批量 32。验证集 1,469 对只做标注与光照统计。</p>
-        <p>轻量网络有 344,213 个参数，采用两个卷积主干、通道拼接、1 × 1 卷积和三个中心点检测头。用两倍角的正余弦表示方向。训练主实验对框回归做近似 UAM 加权，等权对照只把正样本回归权重设为 1，保留相同补框。实验用无交集近似缺失，两端补框权重都设为 0.1。这是本项目的简化设定。</p>
-        <p>每个分支先取最多 100 个局部峰值，最低得分 0.05。跨分支 IA-NMS 先校正 RGB 分数，再以旋转框 IoU 0.1 抑制。以红外有效框为参照，按分数降序匹配最大 IoU 的目标，超过 0.5 且未被匹配才算正确。按精度包络积分得到 AP50。标注差异、候选数上限和单次训练都会影响结果。</p>
+        <summary data-zh="实验设置、限制与可复现文件">Experimental setup, limitations and downloads</summary>
+        <p data-zh="从 17,990 对训练图像中以种子 2022 无放回抽取 4,096 对。去除四周 100 像素白边，在 640 × 512 有效区域计算灰度，缩小至 320 × 256 后输入网络。两组均随机初始化，使用相同样本和种子，AdamW 训练 12 轮，批量 32。验证集 1,469 对只做标注与光照统计。">We sampled 4,096 of the 17,990 training pairs without replacement using seed 2022. We cropped the 100-pixel white border, measured brightness on the 640 × 512 image and resized the input to 320 × 256. Both runs used the same data and seed, random initialization, AdamW, 12 epochs and batches of 32. The 1,469 validation pairs were used only for annotation and lighting statistics.</p>
+        <p data-zh="轻量网络有 344,213 个参数，采用两个卷积主干、通道拼接、1 × 1 卷积和三个中心点检测头。用两倍角的正余弦表示方向。训练主实验对框回归做近似 UAM 加权，等权对照只把正样本回归权重设为 1，保留相同补框。实验用无交集近似缺失，两端补框权重都设为 0.1。这是本项目的简化设定。">Our 344,213-parameter model uses two convolutional backbones, channel concatenation, a 1 × 1 convolution and three center-based heads. It encodes orientation as the sine and cosine of twice the angle. We approximated UAM by treating zero overlap as a missing annotation and assigning replacement boxes a weight of 0.1 in either view. The control kept the same replacement boxes and set all positive regression weights to 1.</p>
+        <p data-zh="每个分支先取最多 100 个局部峰值，最低得分 0.05。跨分支 IA-NMS 先校正 RGB 分数，再以旋转框 IoU 0.1 抑制。以红外有效框为参照，按分数降序匹配最大 IoU 的目标，超过 0.5 且未被匹配才算正确。按精度包络积分得到 AP50。标注差异、候选数上限和单次训练都会影响结果。">Each branch retains up to 100 local peaks with scores of at least 0.05. IA-NMS adjusts RGB scores and suppresses boxes at an oriented IoU threshold of 0.1. In descending score order, each prediction is paired with the IR annotation of highest IoU. It counts as correct only if IoU exceeds 0.5 and the annotation has not been matched. We integrate the precision envelope over recall to obtain AP50. Annotation differences, the proposal limit and using a single seed can all affect the results.</p>
         <div class="downloads">
-          <a href="test.csv" download>逐图光照与对齐统计</a>
-          <a href="test_counts.csv" download>加权模型计数</a>
-          <a href="test_counts_uniform.csv" download>等权模型计数</a>
-          <a href="experiment.zip" download>实验代码、权重与结果 ZIP</a>
+          <a href="test.csv" download data-zh="逐图光照与对齐统计">Lighting and alignment by image</a>
+          <a href="test_counts.csv" download data-zh="加权模型计数">Weighted model counts</a>
+          <a href="test_counts_uniform.csv" download data-zh="等权模型计数">Uniform model counts</a>
+          <a href="experiment.zip" download data-zh="实验代码、权重与结果 ZIP">Code, weights and results (ZIP)</a>
         </div>
       </details>
     </div>
@@ -229,9 +236,9 @@
 
   <section id="citation" class="block">
     <div class="wrap cite">
-      <div class="tag">04　/　CITATION</div><h2>引用原论文</h2>
+      <div class="tag">04　/　CITATION</div><h2 data-zh="引用原论文">Cite the paper</h2>
       <p><a href="https://doi.org/10.1109/TCSVT.2022.3168279" target="_blank" rel="noopener">Drone-Based RGB-Infrared Cross-Modality Vehicle Detection Via Uncertainty-Aware Learning <i data-icon="out"></i></a></p>
-      <div class="bib"><button class="btn" id="copy"><i data-icon="copy"></i><span>复制 BibTeX</span></button>
+      <div class="bib"><button class="btn" id="copy"><i data-icon="copy"></i><span data-zh="复制 BibTeX">Copy BibTeX</span></button>
 <pre id="bib">@article{sun2022drone,
   author  = {Sun, Yiming and Cao, Bing and Zhu, Pengfei and Hu, Qinghua},
   title   = {Drone-Based {RGB}-Infrared Cross-Modality Vehicle Detection
@@ -244,14 +251,14 @@
   doi     = {10.1109/TCSVT.2022.3168279}
 }</pre>
       </div>
-      <p class="micro">本页为深度学习课程的独立解读与补充实验。航拍样本和标注来自 Sun 等人的 <a href="https://github.com/VisDrone/DroneVehicle">DroneVehicle</a>，原方法与原始实验归论文作者所有。本站提供的模型是课程实验版本。</p>
+      <p class="micro"><span class="phrase" data-zh="本页为深度学习课程的独立解读与补充实验。航拍样本和标注来自 Sun 等人的 ">This independent course project explains the paper and presents additional experiments. Images and annotations come from Sun et al.’s </span><a href="https://github.com/VisDrone/DroneVehicle">DroneVehicle</a><span class="phrase" data-zh="，原方法与原始实验归论文作者所有。本站提供的模型是课程实验版本。">. The original method and published results belong to the authors. The lightweight model was built for this course.</span></p>
     </div>
   </section>
 </main>
-<footer><div class="wrap"><span>UA-CMDet　/　深度学习课程项目</span><a href="#overview">回到顶部 ↑</a></div></footer>
-<dialog id="movie" aria-label="实验结果视频">
-  <div><strong>轻量模型实验结果</strong><button id="close" aria-label="关闭视频"><i data-icon="close"></i></button></div>
-  <video controls preload="none" playsinline poster="poster.jpg" src="detection.mp4" aria-label="六组真实测试样本的车辆检测结果对比，无声字幕视频"></video>
+<footer><div class="wrap"><span data-zh="UA-CMDet　/　深度学习课程项目">UA-CMDet　/　Deep learning course project</span><a href="#overview" data-zh="回到顶部 ↑">Back to top ↑</a></div></footer>
+<dialog id="movie" aria-label="Detection results video" data-zh-aria-label="实验结果视频">
+  <div><strong data-zh="轻量模型实验结果">Lightweight detector results</strong><button id="close" aria-label="Close video" data-zh-aria-label="关闭视频"><i data-icon="close"></i></button></div>
+  <video controls preload="none" playsinline poster="poster-en.jpg" src="detection-en.mp4" aria-label="Silent comparison of vehicle detections on six test scenes with English captions" data-zh-aria-label="六组真实测试样本的车辆检测结果对比，无声字幕视频"></video>
 </dialog>
 </body>
 </html>
